@@ -1,0 +1,25 @@
+config:
+  target: 'https://petstore.swagger.io/v2'
+  phases:
+    # Етап 1 (Warm-up / Базовий прогрів, 5 RPS * 10 c = 50 запитів):
+    # - duration: 10
+    #   arrivalRate: 5
+    #   name: 'Warm-up phase (5 RPS)'
+
+    # Етап 2 (Stress / Стресове навантаження, 50 RPS * 20 c = 1000 запитів):
+    - duration: 20
+      arrivalRate: 50
+      name: 'Stress phase (50 RPS)'
+
+scenarios:
+  - name: 'Create pet objects'
+    flow:
+      - post:
+          url: '/pet'
+          headers:
+            Accept: 'application/json'
+            Content-Type: 'application/json'
+          json:
+            id: "{{ $randomNumber(1, 1000000) }}"
+            name: "Load-Test-Cat"
+            status: "available"
