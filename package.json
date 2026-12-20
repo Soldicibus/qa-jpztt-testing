@@ -1,0 +1,25 @@
+{
+  "name": "qa-ecommerce-pipeline",
+  "version": "1.0.0",
+  "description": "Груповий проєкт ПЗ №13-20: комплексний конвеєр забезпечення якості (Playwright UI & API, Artillery Load Testing, CI/CD GitHub Actions, QA Dashboard)",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test tests/ui_cart.spec.js tests/ui_catalog.spec.js",
+    "test:api": "playwright test tests/api_pet.spec.js tests/api_store.spec.js",
+    "report": "playwright show-report",
+    "load:test": "artillery run load-test.yml"
+  },
+  "keywords": [
+    "playwright",
+    "artillery",
+    "qa-automation",
+    "ci-cd",
+    "academybugs",
+    "swagger-petstore"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "artillery": "^2.0.34"
+  }
+}
