@@ -13,7 +13,7 @@
 | **Учасник 1:** QA Lead, CI/CD & E2E Architect | **Курсов Сергій Олександрович** | `ІПЗ-4.03` | `feat/serhii-ui-cart` | Ініціалізація репозиторію, `playwright.config.js`, CI/CD (`playwright.yml`), UC-1/UC-2, `tests/ui_cart.spec.js`, Merge | Учасник 4 |
 | **Учасник 2:** Frontend UI QA Engineer | **Матвєєнко Олександра Олександрівна** | `ІПЗ-4.03` | `feat/oleksandra-ui-catalog` | Нові унікальні UC-3/UC-4, 4 тест-кейси (`2 Pass + 2 Fail`), `tests/ui_catalog.spec.js` | Учасник 3 |
 | **Учасник 3:** Backend API QA Engineer | **Бандиш Ілля Володимирович** | `ІПЗ-4.03` | `feat/illya-api-pet` | Ручні CRUD-перевірки `/pet`, 4 негативні експерименти, `tests/api_pet.spec.js`, експеримент синхронізації зі Swagger | Учасник 2 |
-| **Учасник 4:** Performance & Analytics QA Engineer | **Погоня Андрій Ігорович** | `ІПЗ-4.03` | `feat/andriy-perf-analytics` | API-тести `/store` (`tests/api_store.spec.js`), `load-test.yml` (Artillery 5 RPS / 50 RPS), QA-дашборд (Chart.js + Excel), аналіз SLA | Учасник 1 |
+| **Учасник 4:** Performance & Analytics QA Engineer | **Погоня Андрій Ігорович** | `ІПЗ-4.03` | `feat/andrii-perf-analytics` | API-тести `/store` (`tests/api_store.spec.js`), `load-test.yml` (Artillery 5 RPS / 50 RPS), QA-дашборд (Chart.js + Excel), аналіз SLA | Учасник 1 |
 
 ## Структура репозиторію
 
