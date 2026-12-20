@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA Dashboard — Груповий проєкт ПЗ №13–20 (AcademyBugs & Swagger Petstore)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --green: #16a34a;
+      --orange: #f97316;
+      --red: #dc2626;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 28px 36px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding: 18px 22px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+    }
+    .badge.ok {
+      background: rgba(22, 163, 74, 0.28);
+      border-color: rgba(74, 222, 128, 0.5);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 1024px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card-sub {
+      margin: 3px 0 0;
+      font-size: 12.2px;
+      color: var(--muted);
+    }
+    .pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+    .pill.warn {
+      background: #fff7ed;
+      color: #c2410c;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 295px;
+      width: 100%;
+    }
+    .toggle-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .toggle-btn.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .kpi-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.blue { color: var(--accent); }
+    .kpi-val.orange { color: var(--orange); }
+    .widget4-body {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 14px;
+      align-items: center;
+      flex: 1;
+    }
+    .sla-note {
+      margin-top: 8px;
+      padding: 8px 11px;
+      background: #f8fafc;
+      border-left: 3px solid #f97316;
+      border-radius: 6px;
+      font-size: 11.8px;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .footer-meta {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>QA Analytics Dashboard — Груповий проєкт ПЗ №13–20</h1>
+      <p>Автоматизований конвеєр якості: Frontend UI (AcademyBugs) • Backend REST API &amp; Artillery Load Testing (Swagger Petstore)</p>
+    </div>
+    <div class="badges">
+      <span class="badge ok">Playwright: 8/8 Passed (100%)</span>
+      <span class="badge">Chromium CI/CD Ready</span>
+      <span class="badge">Stress 50 RPS: 1000/1000 HTTP 200</span>
+      <span class="badge">Спрощення 09.12: без Trello/баг-репортів</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Віджет 1 -->
+    <section class="card" id="widget-1">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Віджет 1. Статус автоматизованого тестування (Playwright)</h2>
+          <p class="card-sub">Результати фінального прогону в Chromium: 4 UI-тести + 4 API-тести (разом 8/8, 13.4 с)</p>
+        </div>
+        <span class="pill">100% Pass Rate</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chartPlaywright"></canvas>
+      </div>
+      <div class="sla-note">
+        <strong>Склад прогону:</strong> <code>ui_cart.spec.js</code> (2 Pass) + <code>ui_catalog.spec.js</code> (2 Pass) + <code>api_pet.spec.js</code> (2 Pass) + <code>api_store.spec.js</code> (2 Pass). Повний прогін без провалених або пропущених тестів.
+      </div>
+    </section>
+
+    <!-- Віджет 2 -->
+    <section class="card" id="widget-2">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Віджет 2. Розподіл невідповідностей за критичністю</h2>
+          <p class="card-sub">Зведена оцінка виявлених Fail-сценаріїв UI (4), негативних експериментів API (4) та стресу (1)</p>
+        </div>
+        <span class="pill warn">9 знахідок (без баг-репортів)</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chartIssues"></canvas>
+      </div>
+      <div class="sla-note">
+        <strong>UI Frontend (4):</strong> 1 Critical (валюта Bug #21), 2 Major (кошик &gt;2, пагінація Bug #22), 1 Minor (фото Dark Grey Jeans). <strong>Backend &amp; Perf (5):</strong> 3 Major (<code>POST /pet</code> без <code>name</code>, <code>@@@!!!</code> у <code>photoUrls</code>, сесійний SLA &gt; 500 мс), 2 Minor (<code>NumberFormatException</code>, брудні дані <code>sold</code>).
+      </div>
+    </section>
+
+    <!-- Віджет 3 -->
+    <section class="card" id="widget-3">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Віджет 3. Деградація часу відгуку API під навантаженням</h2>
+          <p class="card-sub">Порівняння Warm-up (5 RPS, 50 req) vs Stress (50 RPS, 1000 req) • Поріг SLA = 500 мс</p>
+        </div>
+        <div class="toggle-group" role="group" aria-label="Вибір метрики">
+          <button class="toggle-btn active" id="btnHttp" type="button">HTTP Response Time</button>
+          <button class="toggle-btn" id="btnSession" type="button">Session Length (TLS)</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chartLatency"></canvas>
+      </div>
+      <div class="sla-note" id="latencyNote">
+        <strong>Інтерпретація:</strong> Чистий серверний відгук <code>http.response_time</code> вклався в SLA 500 мс (<code>p95: 138.4 → 144 мс</code>, <code>max: 145 → 155 мс</code>, <strong>+6.9%</strong>). Проте на рівні повної HTTPS-сесії (<code>vusers.session_length</code>) поріг SLA перевищено і при Warm-up, і під стресом: <code>p95 = 561.2 мс</code>, <code>max (Stress) = 1127.9 мс</code>.
+      </div>
+    </section>
+
+    <!-- Віджет 4 -->
+    <section class="card" id="widget-4">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Віджет 4. Надійність сервера під стрес-навантаженням (50 RPS)</h2>
+          <p class="card-sub">Співвідношення успішних відповідей HTTP 200 OK та відмов за таймаутом (errors.ETIMEDOUT)</p>
+        </div>
+        <span class="pill">0% Error Rate</span>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Всього запитів</div>
+          <div class="kpi-val">1 000</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">HTTP 200 OK</div>
+          <div class="kpi-val green">100.0%</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">ETIMEDOUT</div>
+          <div class="kpi-val orange">0 (0%)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Факт. RPS</div>
+          <div class="kpi-val blue">50 / с</div>
+        </div>
+      </div>
+      <div class="widget4-body">
+        <div style="position: relative; height: 215px;">
+          <canvas id="chartReliability"></canvas>
+        </div>
+        <div style="font-size: 12.5px; color: #334155; line-height: 1.55;">
+          <div><strong>Ціль:</strong> <code>POST /v2/pet</code></div>
+          <div><strong>Тривалість:</strong> 20 сек (1000 VUs)</div>
+          <div><strong>vusers.completed:</strong> 1000 / 1000</div>
+          <div><strong>vusers.failed:</strong> 0</div>
+          <div><strong>Трафік:</strong> 81 885 байт</div>
+          <div><strong>Session p99:</strong> 572.6 мс</div>
+          <div style="margin-top: 6px; color: #0f766e; font-weight: 600;">
+            Сервер витримав 50 RPS без розривів TCP/таймаутів.
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer-meta">
+    Команда проєкту: Учасник 1 (Курсов Сергій Олександрович, ІПЗ-4.03) • Учасник 2 (Матвєєнко Олександра Олександрівна, ІПЗ-4.03) • Учасник 3 (Бандиш Ілля Володимирович, ІПЗ-4.03) • Учасник 4 (Погоня Андрій Ігорович, ІПЗ-4.03) | Звіт оновлено на основі реальних прогонів Playwright 1.66.0 та Artillery 2.0.34
+  </div>
+
+  <script>
+    Chart.register(ChartDataLabels);
+
+    // Віджет 1: Donut Chart (Playwright)
+    new Chart(document.getElementById('chartPlaywright'), {
+      type: 'doughnut',
+      data: {
+        labels: ['UI Tests — Passed', 'API Tests — Passed', 'Failed', 'Skipped'],
+        datasets: [{
+          data: [4, 4, 0, 0],
+          backgroundColor: ['#2563eb', '#16a34a', '#dc2626', '#cbd5e1'],
+          borderWidth: 2,
+          borderColor: '#ffffff',
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 12 } } },
+          datalabels: {
+            color: '#ffffff',
+            font: { weight: 'bold', size: 13 },
+            formatter: (v) => (v > 0 ? v + ' (' + Math.round((v / 8) * 100) + '%)' : '')
+          }
+        }
+      }
+    });
+
+    // Віджет 2: Grouped Bar Chart (Issues by Severity & Module)
+    new Chart(document.getElementById('chartIssues'), {
+      type: 'bar',
+      data: {
+        labels: ['Critical', 'Major', 'Minor'],
+        datasets: [
+          {
+            label: 'UI Frontend (AcademyBugs)',
+            data: [1, 2, 1],
+            backgroundColor: '#3b82f6',
+            borderRadius: 6
+          },
+          {
+            label: 'Backend API & Perf (Petstore)',
+            data: [0, 3, 2],
+            backgroundColor: '#f59e0b',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, suggestedMax: 4, ticks: { stepSize: 1 }, title: { display: true, text: 'Кількість невідповідностей' } }
+        },
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14 } },
+          datalabels: {
+            anchor: 'end',
+            align: 'top',
+            color: '#1e293b',
+            font: { weight: 'bold', size: 12 },
+            formatter: (v) => (v > 0 ? v : '0')
+          }
+        }
+      }
+    });
+
+    // Віджет 3: Grouped Bar Chart (Latency + p95/max highlights + SLA = 500 ms line)
+    const latencyModes = {
+      http: {
+        warmup: [128, 135.7, 134.6, 138.4, 145],
+        stress: [127, 135.7, 135.3, 144, 155],
+        yMax: 560,
+        subtitle: '<strong>http.response_time (серверний відгук):</strong> Вклався в SLA 500 мс (p95 = 144 мс, max = 155 мс, +6.9% відносно Warm-up). Примітка: повна сесія з TLS (перемикач угорі) має p95 = 561.2 мс і max = 1127.9 мс.'
+      },
+      session: {
+        warmup: [511.3, 539.2, 541.4, 561.2, 628.9],
+        stress: [509, 539.2, 540.1, 561.2, 1127.9],
+        yMax: 1250,
+        subtitle: '<strong>vusers.session_length (повна HTTPS-сесія з TCP/TLS):</strong> Перевищення порогу SLA 500 мс не залежить від навантаження: p95 = 561.2 мс і при Warm-up, і при Stress. Під стресом зафіксовано поодинокий викид max = 1127.9 мс (p99 = 572.6 мс).'
+      }
+    };
+
+    const latencyChart = new Chart(document.getElementById('chartLatency'), {
+      type: 'bar',
+      data: {
+        labels: ['min', 'median', 'mean', 'p95', 'max'],
+        datasets: [
+          {
+            label: 'Warm-up (5 RPS)',
+            data: latencyModes.http.warmup,
+            backgroundColor: ['#93c5fd', '#93c5fd', '#93c5fd', '#fb923c', '#f87171'],
+            borderRadius: 5
+          },
+          {
+            label: 'Stress (50 RPS)',
+            data: latencyModes.http.stress,
+            backgroundColor: ['#2563eb', '#2563eb', '#2563eb', '#ea580c', '#dc2626'],
+            borderRadius: 5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 560,
+            title: { display: true, text: 'Час відгуку, мс' }
+          }
+        },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              boxWidth: 12,
+              padding: 12,
+              generateLabels: () => [
+                { text: 'Warm-up 5 RPS (базові)', fillStyle: '#93c5fd', strokeStyle: '#93c5fd' },
+                { text: 'Stress 50 RPS (базові)', fillStyle: '#2563eb', strokeStyle: '#2563eb' },
+                { text: 'p95 (помаранчевий акцент)', fillStyle: '#ea580c', strokeStyle: '#ea580c' },
+                { text: 'max (червоний акцент)', fillStyle: '#dc2626', strokeStyle: '#dc2626' }
+              ]
+            }
+          },
+          datalabels: {
+            anchor: 'end',
+            align: 'top',
+            offset: 1,
+            color: '#0f172a',
+            font: { weight: 'bold', size: 10.5 },
+            formatter: (v) => v + ''
+          },
+          annotation: {
+            annotations: {
+              slaLine: {
+                type: 'line',
+                yMin: 500,
+                yMax: 500,
+                borderColor: '#dc2626',
+                borderWidth: 2,
+                borderDash: [6, 5],
+                label: {
+                  display: true,
+                  content: 'Поріг SLA = 500 мс',
+                  position: 'end',
+                  backgroundColor: 'rgba(220, 38, 38, 0.9)',
+                  color: '#ffffff',
+                  font: { size: 11, weight: 'bold' },
+                  padding: { x: 6, y: 3 }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    function switchLatencyMode(mode) {
+      const cfg = latencyModes[mode];
+      latencyChart.data.datasets[0].data = cfg.warmup;
+      latencyChart.data.datasets[1].data = cfg.stress;
+      latencyChart.options.scales.y.max = cfg.yMax;
+      latencyChart.update();
+      document.getElementById('latencyNote').innerHTML = cfg.subtitle;
+      document.getElementById('btnHttp').classList.toggle('active', mode === 'http');
+      document.getElementById('btnSession').classList.toggle('active', mode === 'session');
+    }
+    document.getElementById('btnHttp').addEventListener('click', () => switchLatencyMode('http'));
+    document.getElementById('btnSession').addEventListener('click', () => switchLatencyMode('session'));
+
+    // Віджет 4: Pie Chart (Reliability under Stress)
+    new Chart(document.getElementById('chartReliability'), {
+      type: 'pie',
+      data: {
+        labels: ['HTTP 200 OK (1000)', 'errors.ETIMEDOUT (0)'],
+        datasets: [{
+          data: [1000, 0],
+          backgroundColor: ['#16a34a', '#dc2626'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 11, padding: 10, font: { size: 11.5 } } },
+          datalabels: {
+            color: '#ffffff',
+            font: { weight: 'bold', size: 13 },
+            formatter: (v) => (v > 0 ? '100%\n(1000)' : '')
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
